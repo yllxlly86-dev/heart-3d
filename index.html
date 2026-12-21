@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قلب ثلاثي الأبعاد</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #2a0818, #0d0208 75%);
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .hint {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #ffd6e5;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="hint">اسحبي للتدوير • قرّبي للتكبير</div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const canvas = document.getElementById('scene');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 5.5);
+
+    // إضاءة
+    scene.add(new THREE.AmbientLight(0xffb3cc, 0.9));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xff2e7a, 1.2);
+    rimLight.position.set(-4, -3, -4);
+    scene.add(rimLight);
+
+    // شكل القلب ثلاثي الأبعاد
+    const shape = new THREE.Shape();
+    shape.moveTo(0, -1.05);
+    shape.bezierCurveTo(1.5, -0.1, 1.75, 1.05, 0.85, 1.35);
+    shape.bezierCurveTo(0.35, 1.5, 0.1, 1.15, 0, 0.85);
+    shape.bezierCurveTo(-0.1, 1.15, -0.35, 1.5, -0.85, 1.35);
+    shape.bezierCurveTo(-1.75, 1.05, -1.5, -0.1, 0, -1.05);
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.55,
+      bevelEnabled: true,
+      bevelSegments: 10,
+      steps: 2,
+      bevelSize: 0.18,
+      bevelThickness: 0.22
+    });
+    geometry.center();
+
+    const material = new THREE.MeshPhysicalMaterial({
+      color: 0xff1e56,
+      emissive: 0x3b0014,
+      roughness: 0.22,
+      metalness: 0.15
